@@ -111,3 +111,48 @@ jobs:
           [ "$MIXED_FLAG" = failure ]
           [ "$TOO_FEW" = failure ]
           grep -q "AimRank eval gate: FAIL" "$SUMMARY"
+
+  published:
+    name: The published v1 tag, as another repository uses it
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Serve the recorded compare responses
+        run: |
+          for s in better worse; do
+            mkdir -p "$RUNNER_TEMP/stub/api/v1/eval/suites/$s"
+            cp "tests/fixtures/$s.json" "$RUNNER_TEMP/stub/api/v1/eval/suites/$s/compare"
+          done
+          cd "$RUNNER_TEMP/stub"
+          nohup python3 -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
+          for i in $(seq 30); do
+            curl -sf http://127.0.0.1:8765/api/v1/eval/suites/better/compare > /dev/null && exit 0
+            sleep 0.5
+          done
+          exit 1
+      - id: better
+        uses: AimRank1/aimrank-eval-gate@v1
+        with:
+          api-key: not-a-real-key
+          suite-id: better
+          baseline: baseline
+          candidate: candidate
+          base-url: http://127.0.0.1:8765
+      - id: worse
+        continue-on-error: true
+        uses: AimRank1/aimrank-eval-gate@v1
+        with:
+          api-key: not-a-real-key
+          suite-id: worse
+          baseline: baseline
+          candidate: candidate
+          base-url: http://127.0.0.1:8765
+      - name: Outcomes
+        env:
+          BETTER: ${{ steps.better.outcome }}
+          WORSE: ${{ steps.worse.outcome }}
+          WORSE_VERDICT: ${{ steps.worse.outputs.verdict }}
+        run: |
+          set -x
+          [ "$BETTER" = success ]
+          [ "$WORSE" = failure ] && [ "$WORSE_VERDICT" = candidate_worse ]
