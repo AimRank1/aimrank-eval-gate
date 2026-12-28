@@ -1,0 +1,93 @@
+name: AimRank eval gate
+description: >
+  Fail the job when a candidate agent version does worse than the baseline on
+  an AimRank eval suite (paired per task, 95% interval below zero).
+author: AimRank
+branding:
+  icon: check-circle
+  color: blue
+
+inputs:
+  api-key:
+    description: An AimRank API key that can read the suite. Pass it from a secret.
+    required: true
+  suite-id:
+    description: The eval suite to compare on.
+    required: true
+  baseline:
+    description: Variant label of the baseline runs (e.g. main).
+    required: true
+  candidate:
+    description: Variant label of the candidate runs (e.g. the pull request's sha).
+    required: true
+  base-url:
+    description: AimRank origin.
+    required: false
+    default: https://app.aimrank.io
+  k:
+    description: Runs per task the metric needs (1 = pass@1).
+    required: false
+    default: "1"
+  metric:
+    description: pass_at_1, pass_pow_k or pass_at_k. Empty = pass_at_1 for k=1, pass_pow_k above.
+    required: false
+    default: ""
+  fail-on-new-failures:
+    description: Also fail when any task newly fails or got significantly worse on its own.
+    required: false
+    default: "false"
+  min-paired-tasks:
+    description: Fewest tasks both versions must have been graded on (at least 2).
+    required: false
+    default: "2"
+  python:
+    description: Python interpreter to run the gate with (standard library only).
+    required: false
+    default: python3
+
+outputs:
+  passed:
+    description: "true or false"
+    value: ${{ steps.gate.outputs.passed }}
+  verdict:
+    description: candidate_better, candidate_worse, no_significant_difference, insufficient_data or error
+    value: ${{ steps.gate.outputs.verdict }}
+  mean-diff:
+    description: Mean per-task difference, candidate minus baseline.
+    value: ${{ steps.gate.outputs.mean-diff }}
+  ci-low:
+    description: Lower end of the 95% interval on the mean difference.
+    value: ${{ steps.gate.outputs.ci-low }}
+  ci-high:
+    description: Upper end of the 95% interval on the mean difference.
+    value: ${{ steps.gate.outputs.ci-high }}
+  summary-file:
+    description: Path of the markdown summary, for a pull request comment.
+    value: ${{ steps.gate.outputs.summary-file }}
+
+runs:
+  using: composite
+  steps:
+    - id: gate
+      shell: bash
+      env:
+        AIMRANK_API_KEY: ${{ inputs.api-key }}
+        AIMRANK_BASE_URL: ${{ inputs.base-url }}
+        GATE_SUITE: ${{ inputs.suite-id }}
+        GATE_BASELINE: ${{ inputs.baseline }}
+        GATE_CANDIDATE: ${{ inputs.candidate }}
+        GATE_K: ${{ inputs.k }}
+        GATE_METRIC: ${{ inputs.metric }}
+        GATE_NEW_FAILURES: ${{ inputs.fail-on-new-failures }}
+        GATE_MIN_PAIRED: ${{ inputs.min-paired-tasks }}
+        GATE_PYTHON: ${{ inputs.python }}
+      # Inputs travel as environment variables, never spliced into the script:
+      # a variant label is free text and would otherwise be shell code.
+      run: |
+        summary="${RUNNER_TEMP}/aimrank-eval-gate.md"
+        echo "summary-file=${summary}" >> "$GITHUB_OUTPUT"
+        args=(--suite-id "$GATE_SUITE" --baseline "$GATE_BASELINE" --candidate "$GATE_CANDIDATE"
+              --k "$GATE_K" --min-paired-tasks "$GATE_MIN_PAIRED" --summary-file "$summary")
+        if [ -n "$GATE_METRIC" ]; then args+=(--metric "$GATE_METRIC"); fi
+        if [ "$GATE_NEW_FAILURES" = "true" ]; then args+=(--fail-on-new-failures); fi
+        "$GATE_PYTHON" "${GITHUB_ACTION_PATH}/aimrank_eval_gate.py" "${args[@]}"

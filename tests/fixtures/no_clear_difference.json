@@ -1,0 +1,133 @@
+{
+  "baseline_variant": "baseline",
+  "candidate_variant": "candidate",
+  "ci": [
+    -0.6996237599306562,
+    0.6996237599306562
+  ],
+  "ci_method": "paired over tasks scored for both variants: mean of per-task differences (candidate - baseline); 95% interval = mean \u00b1 t(0.975, T-1)\u00b7SE with SE = sd of differences / sqrt(T), floored by both variants' within-task binomial error; per-task Fisher exact test on pass counts, Holm-adjusted",
+  "cost_latency": {
+    "baseline": {
+      "cost_eur_mean": null,
+      "cost_eur_total": null,
+      "latency_ms_p95": null,
+      "n_with_cost": 0,
+      "n_with_latency": 0
+    },
+    "candidate": {
+      "cost_eur_mean": null,
+      "cost_eur_total": null,
+      "latency_ms_p95": null,
+      "n_with_cost": 0,
+      "n_with_latency": 0
+    }
+  },
+  "k": 1,
+  "mean_baseline": 0.5,
+  "mean_candidate": 0.5,
+  "mean_diff": 0.0,
+  "metric": "pass_at_1",
+  "n_improved": 0,
+  "n_newly_failing": 1,
+  "n_regressed": 0,
+  "n_runs_baseline": 18,
+  "n_runs_candidate": 18,
+  "n_tasks_paired": 6,
+  "se": 0.2721655269759087,
+  "suite_id": "99aa20f8-000a-4607-8600-09d81d151a32",
+  "tasks": [
+    {
+      "baseline": 1.0,
+      "baseline_c": 3,
+      "baseline_n": 3,
+      "candidate": 0.0,
+      "candidate_c": 0,
+      "candidate_n": 3,
+      "change": "changed_not_significant",
+      "diff": -1.0,
+      "newly_failing": true,
+      "p_value": 0.10000000000000002,
+      "p_value_holm": 0.6000000000000001,
+      "task_id": "52322b14-3ea3-4371-8d3a-efc6c7d3eb46",
+      "task_name": "task 0"
+    },
+    {
+      "baseline": 0.6666666666666666,
+      "baseline_c": 2,
+      "baseline_n": 3,
+      "candidate": 0.3333333333333333,
+      "candidate_c": 1,
+      "candidate_n": 3,
+      "change": "changed_not_significant",
+      "diff": -0.3333333333333333,
+      "newly_failing": false,
+      "p_value": 1.0,
+      "p_value_holm": 1.0,
+      "task_id": "d3a48934-bc41-4a47-9b77-7f9f706e2446",
+      "task_name": "task 4"
+    },
+    {
+      "baseline": 1.0,
+      "baseline_c": 3,
+      "baseline_n": 3,
+      "candidate": 1.0,
+      "candidate_c": 3,
+      "candidate_n": 3,
+      "change": "unchanged",
+      "diff": 0.0,
+      "newly_failing": false,
+      "p_value": 1.0,
+      "p_value_holm": 1.0,
+      "task_id": "80b39cb2-a6a1-4c02-8c65-63d603caff14",
+      "task_name": "task 2"
+    },
+    {
+      "baseline": 0.0,
+      "baseline_c": 0,
+      "baseline_n": 3,
+      "candidate": 0.0,
+      "candidate_c": 0,
+      "candidate_n": 3,
+      "change": "unchanged",
+      "diff": 0.0,
+      "newly_failing": false,
+      "p_value": 1.0,
+      "p_value_holm": 1.0,
+      "task_id": "842a22bc-60d0-4210-98e5-e7833429838a",
+      "task_name": "task 3"
+    },
+    {
+      "baseline": 0.3333333333333333,
+      "baseline_c": 1,
+      "baseline_n": 3,
+      "candidate": 0.6666666666666666,
+      "candidate_c": 2,
+      "candidate_n": 3,
+      "change": "changed_not_significant",
+      "diff": 0.3333333333333333,
+      "newly_failing": false,
+      "p_value": 1.0,
+      "p_value_holm": 1.0,
+      "task_id": "d4bf3911-972e-4653-bf91-039c1bd2217f",
+      "task_name": "task 5"
+    },
+    {
+      "baseline": 0.0,
+      "baseline_c": 0,
+      "baseline_n": 3,
+      "candidate": 1.0,
+      "candidate_c": 3,
+      "candidate_n": 3,
+      "change": "changed_not_significant",
+      "diff": 1.0,
+      "newly_failing": false,
+      "p_value": 0.10000000000000002,
+      "p_value_holm": 0.6000000000000001,
+      "task_id": "15fa9cd4-a622-4268-921f-4d57f4763f05",
+      "task_name": "task 1"
+    }
+  ],
+  "tasks_only_in_baseline": [],
+  "tasks_only_in_candidate": [],
+  "verdict": "no_significant_difference"
+}

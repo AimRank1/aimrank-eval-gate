@@ -1,0 +1,113 @@
+name: self-test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cli:
+    name: Decisions over recorded compare responses
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exit codes
+        run: |
+          check() {
+            want=$1; shift
+            set +e; python3 aimrank_eval_gate.py "$@" > /dev/null; got=$?; set -e
+            echo "$* -> exit $got (want $want)"
+            [ "$got" = "$want" ]
+          }
+          check 0 --payload-file tests/fixtures/better.json
+          check 1 --payload-file tests/fixtures/worse.json
+          check 0 --payload-file tests/fixtures/no_clear_difference.json
+          check 1 --payload-file tests/fixtures/no_clear_difference.json --fail-on-new-failures
+          check 1 --payload-file tests/fixtures/too_few_paired_tasks.json
+          check 2 --suite-id s --baseline a --candidate b
+
+  action:
+    name: The action against a stub API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Each recorded response is served at the path the real compare endpoint
+      # has; http.server ignores the query string.
+      - name: Serve the recorded compare responses
+        run: |
+          for s in better worse no_clear_difference too_few_paired_tasks; do
+            mkdir -p "$RUNNER_TEMP/stub/api/v1/eval/suites/$s"
+            cp "tests/fixtures/$s.json" "$RUNNER_TEMP/stub/api/v1/eval/suites/$s/compare"
+          done
+          cd "$RUNNER_TEMP/stub"
+          nohup python3 -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
+          for i in $(seq 30); do
+            curl -sf http://127.0.0.1:8765/api/v1/eval/suites/better/compare > /dev/null && exit 0
+            sleep 0.5
+          done
+          exit 1
+      - id: better
+        uses: ./
+        with:
+          api-key: not-a-real-key
+          suite-id: better
+          baseline: baseline
+          candidate: candidate
+          base-url: http://127.0.0.1:8765
+      - id: worse
+        continue-on-error: true
+        uses: ./
+        with:
+          api-key: not-a-real-key
+          suite-id: worse
+          baseline: baseline
+          candidate: candidate
+          base-url: http://127.0.0.1:8765
+      - id: mixed
+        uses: ./
+        with:
+          api-key: not-a-real-key
+          suite-id: no_clear_difference
+          baseline: baseline
+          candidate: candidate
+          base-url: http://127.0.0.1:8765
+      - id: mixed_flag
+        continue-on-error: true
+        uses: ./
+        with:
+          api-key: not-a-real-key
+          suite-id: no_clear_difference
+          baseline: baseline
+          candidate: candidate
+          base-url: http://127.0.0.1:8765
+          fail-on-new-failures: "true"
+      - id: too_few
+        continue-on-error: true
+        uses: ./
+        with:
+          api-key: not-a-real-key
+          suite-id: too_few_paired_tasks
+          baseline: baseline
+          candidate: candidate
+          base-url: http://127.0.0.1:8765
+      - name: Outcomes and outputs
+        env:
+          BETTER: ${{ steps.better.outcome }}
+          BETTER_VERDICT: ${{ steps.better.outputs.verdict }}
+          WORSE: ${{ steps.worse.outcome }}
+          WORSE_VERDICT: ${{ steps.worse.outputs.verdict }}
+          WORSE_PASSED: ${{ steps.worse.outputs.passed }}
+          MIXED: ${{ steps.mixed.outcome }}
+          MIXED_FLAG: ${{ steps.mixed_flag.outcome }}
+          TOO_FEW: ${{ steps.too_few.outcome }}
+          SUMMARY: ${{ steps.worse.outputs.summary-file }}
+        run: |
+          set -x
+          [ "$BETTER" = success ] && [ "$BETTER_VERDICT" = candidate_better ]
+          [ "$WORSE" = failure ] && [ "$WORSE_VERDICT" = candidate_worse ] && [ "$WORSE_PASSED" = false ]
+          [ "$MIXED" = success ]
+          [ "$MIXED_FLAG" = failure ]
+          [ "$TOO_FEW" = failure ]
+          grep -q "AimRank eval gate: FAIL" "$SUMMARY"

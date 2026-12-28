@@ -1,0 +1,59 @@
+{
+  "baseline_variant": "baseline",
+  "candidate_variant": "candidate",
+  "ci": null,
+  "ci_method": "paired over tasks scored for both variants: mean of per-task differences (candidate - baseline); 95% interval = mean \u00b1 t(0.975, T-1)\u00b7SE with SE = sd of differences / sqrt(T), floored by both variants' within-task binomial error; per-task Fisher exact test on pass counts, Holm-adjusted",
+  "cost_latency": {
+    "baseline": {
+      "cost_eur_mean": null,
+      "cost_eur_total": null,
+      "latency_ms_p95": null,
+      "n_with_cost": 0,
+      "n_with_latency": 0
+    },
+    "candidate": {
+      "cost_eur_mean": null,
+      "cost_eur_total": null,
+      "latency_ms_p95": null,
+      "n_with_cost": 0,
+      "n_with_latency": 0
+    }
+  },
+  "k": 1,
+  "mean_baseline": 1.0,
+  "mean_candidate": 1.0,
+  "mean_diff": 0.0,
+  "metric": "pass_at_1",
+  "n_improved": 0,
+  "n_newly_failing": 0,
+  "n_regressed": 0,
+  "n_runs_baseline": 6,
+  "n_runs_candidate": 6,
+  "n_tasks_paired": 1,
+  "se": null,
+  "suite_id": "e071c1fb-42c4-49f4-aa60-34b7f08844d3",
+  "tasks": [
+    {
+      "baseline": 1.0,
+      "baseline_c": 3,
+      "baseline_n": 3,
+      "candidate": 1.0,
+      "candidate_c": 3,
+      "candidate_n": 3,
+      "change": "unchanged",
+      "diff": 0.0,
+      "newly_failing": false,
+      "p_value": 1.0,
+      "p_value_holm": 1.0,
+      "task_id": "75bbc3fb-9da7-4e1c-ac8f-00d9ae576e77",
+      "task_name": "task 0"
+    }
+  ],
+  "tasks_only_in_baseline": [
+    "99eeaad6-b4f2-4a55-9b2c-698d18a9e339"
+  ],
+  "tasks_only_in_candidate": [
+    "10fc4740-8ee5-435d-b6af-d83330c2f7e0"
+  ],
+  "verdict": "insufficient_data"
+}
